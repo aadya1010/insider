@@ -13,7 +13,8 @@ function SetupScreen({ onStart }) {
       streamRef.current = stream
       videoRef.current.srcObject = stream
       setCameraReady(true)
-    } catch (e) {
+    } catch (err) {
+      console.error('Camera access failed:', err)
       setCameraError('Camera access denied. Please allow camera in your browser settings.')
     }
   }
@@ -22,6 +23,39 @@ function SetupScreen({ onStart }) {
     if (!movieTitle.trim()) return alert('Please enter a movie title.')
     if (!cameraReady) return alert('Please enable your camera first.')
     onStart(movieTitle.trim(), streamRef.current)
+  }
+
+  function handleDemo() {
+    const title = movieTitle.trim() || 'Interstellar (Demo)'
+    const mockLog = []
+    
+    // Create 60 entries (one every 2 seconds for 2 minutes)
+    for (let s = 0; s < 120; s += 2) {
+      let emo = 'neutral'
+      const conf = 0.4 + Math.random() * 0.4
+
+      if (s < 20) {
+        emo = 'neutral'
+      } else if (s < 40) {
+        emo = 'happy'
+      } else if (s < 60) {
+        emo = 'surprised'
+      } else if (s < 80) {
+        emo = 'fearful'
+      } else if (s < 100) {
+        emo = 'sad'
+      } else {
+        emo = 'happy'
+      }
+
+      mockLog.push({
+        time_s: s,
+        emotion: emo,
+        confidence: Number(conf.toFixed(2)),
+        source: Math.random() > 0.3 ? 'face' : 'audio'
+      })
+    }
+    onStart(title, null, mockLog)
   }
 
   return (
@@ -73,6 +107,22 @@ function SetupScreen({ onStart }) {
         onClick={handleStart}
       >
         Start tracking
+      </button>
+
+      <button
+        style={{
+          ...styles.secondaryBtn,
+          width: '100%',
+          maxWidth: '440px',
+          marginTop: '10px',
+          padding: '14px',
+          background: 'transparent',
+          color: '#7f77dd',
+          borderColor: '#7f77dd'
+        }}
+        onClick={handleDemo}
+      >
+        Simulate session (Demo Mode)
       </button>
     </div>
   )

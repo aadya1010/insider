@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as faceapi from 'face-api.js'
 
 // This hook takes a video element and returns the current detected emotion
-function useFaceDetection(videoRef, isActive) {
+export default function useFaceDetection(videoRef, isActive) {
 
   // detectedEmotion holds the current top emotion e.g. 'happy', 'fearful'
   const [detectedEmotion, setDetectedEmotion] = useState(null)
@@ -28,7 +28,7 @@ function useFaceDetection(videoRef, isActive) {
       // 1. tinyFaceDetector — finds where the face is in the frame
       // 2. faceExpressionNet — reads the expression on that face
       // Both are hosted publicly on jsdelivr so we don't need to download anything
-      const MODEL_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights'
+      const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights'
 
       await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL)
       await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)

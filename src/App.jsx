@@ -6,15 +6,22 @@ import ResultsScreen from './components/ResultsScreen'
 function App() {
   const [phase, setPhase] = useState('setup')
   const [movieTitle, setMovieTitle] = useState('')
+  const [cameraStream, setCameraStream] = useState(null)
   const [emotionLog, setEmotionLog] = useState([])
 
   return (
     <div>
       {phase === 'setup' && (
         <SetupScreen
-          onStart={(title, stream) => {
+          onStart={(title, stream, mockLog = null) => {
             setMovieTitle(title)
-            setPhase('live')
+            setCameraStream(stream)
+            if (mockLog) {
+              setEmotionLog(mockLog)
+              setPhase('results')
+            } else {
+              setPhase('live')
+            }
           }}
         />
       )}
@@ -22,6 +29,7 @@ function App() {
       {phase === 'live' && (
         <LiveScreen
           movieTitle={movieTitle}
+          cameraStream={cameraStream}
           onFinish={(log) => {
             setEmotionLog(log)
             setPhase('results')
@@ -36,6 +44,7 @@ function App() {
           onRestart={() => {
             setEmotionLog([])
             setMovieTitle('')
+            setCameraStream(null)
             setPhase('setup')
           }}
         />

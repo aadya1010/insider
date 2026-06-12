@@ -59,6 +59,12 @@ function LiveScreen({ movieTitle, cameraStream, onFinish }) {
   const audioData = useAudioDetection(isActive)
   const { fusedEmotion, source } = useEmotionFusion(faceData, audioData, isActive)
 
+  // Keep latest mutable state in a ref to avoid effect dependency re-runs and synchronous setStates warnings
+  const latestTrackingRef = useRef({ elapsed, confidence: 0, source: null, isPaused: false })
+  useEffect(() => {
+    latestTrackingRef.current = { elapsed, confidence: faceData.confidence, source, isPaused }
+  })
+
   // ── timer ──
   // runs every second, but only when not paused
   useEffect(() => {
@@ -73,14 +79,17 @@ function LiveScreen({ movieTitle, cameraStream, onFinish }) {
   // whenever fusedEmotion updates (every ~2 seconds),
   // we push a new entry into the emotion log
   useEffect(() => {
-    if (!fusedEmotion || isPaused) return
+    if (!fusedEmotion) return
+    const { elapsed: t, confidence: c, source: s, isPaused: p } = latestTrackingRef.current
+    if (p) return
+
     setEmotionLog(prev => [
       ...prev,
       {
-        time_s:     elapsed,
+        time_s:     t,
         emotion:    fusedEmotion,
-        confidence: faceData.confidence,
-        source:     source,
+        confidence: c,
+        source:     s,
       }
     ])
   }, [fusedEmotion])
